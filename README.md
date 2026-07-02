@@ -6,118 +6,165 @@ This project is part of the DTA301 Data Analysis course. The research topic is:
 
 **Battery Consumption Prediction for Surveillance Drones in Smart City**
 
-The objective of this report is to develop, evaluate, and compare two machine learning regression models for predicting drone energy consumption based on operational flight characteristics.
+The objective of this project is to develop, evaluate, and compare two machine learning regression models for predicting drone battery energy consumption based on operational flight characteristics.
 
-The models implemented are:
+Two regression models are implemented:
 
 - Linear Regression (Baseline Model)
 - Random Forest Regression (Comparison Model)
 
-The dataset used in this project is derived from the CMU DJI Matrice 100 Flight Dataset and was preprocessed into a flight-level dataset, where each row represents a single flight.
+The dataset is derived from the **CMU DJI Matrice 100 Flight Dataset** and was preprocessed into a flight-level dataset, where each row represents one completed drone flight.
 
 ---
 
-## Dataset
+# Dataset
 
-### Input Dataset
-
-Location:
+## Input Dataset
 
 ```text
 data/cleaned_flight_summary.xlsx
 ```
 
-### Dataset Summary
+## Dataset Summary
 
-- Total Flights: **207**
-- Total Features: **9**
-- Target Variable: `total_energy_wh`
+| Item | Value |
+|------|------|
+| Total Flights | 207 |
+| Total Features | 9 |
+| Target Variable | total_energy_wh |
 
-### Selected Features
+## Selected Features
 
-The following features were selected based on the findings from Report 2 (EDA):
+The following features were selected based on the Exploratory Data Analysis (Report 2):
 
 - `flight_duration_s`
 - `altitude`
 - `payload`
 - `avg_wind_speed`
 
-### Target Variable
+## Target Variable
 
-- `total_energy_wh`
+`total_energy_wh`
 
-This variable represents the total energy consumption of a drone flight measured in Watt-hours (Wh).
+Total energy consumed during a flight (Wh).
 
 ---
 
-## Model Development Workflow
+# Model Development Workflow
 
-Both models follow the same experimental workflow to ensure a fair comparison.
+Both models follow the same workflow to ensure a fair comparison.
 
 ```text
 Load Dataset
-    ↓
+      ↓
 Feature Selection
-    ↓
+      ↓
 Train/Test Split (80/20)
-    ↓
+      ↓
 Model Training
-    ↓
+      ↓
+Prediction
+      ↓
 Performance Evaluation
-    ↓
+      ↓
 5-Fold Cross Validation
+      ↓
+Model Comparison
 ```
 
-### Train/Test Split
+---
+
+# Experimental Setup
+
+## Train/Test Split
 
 - Training Set: 80%
 - Testing Set: 20%
 - Random State: 42
 
-### Machine Learning Models
-
-#### Baseline Model
-
-- Linear Regression
-
-StandardScaler is applied before model training.
-
-#### Comparison Model
-
-- Random Forest Regression
-
-Feature scaling is not required because Random Forest is a tree-based algorithm.
+Using the same random state ensures both models are trained and evaluated on identical data partitions.
 
 ---
 
-## Evaluation Metrics
+## Linear Regression
 
-Both models are evaluated using the same metrics:
+- StandardScaler applied
+- LinearRegression (Scikit-Learn)
 
-- RMSE (Root Mean Squared Error)
-- MAE (Mean Absolute Error)
-- MAPE (Mean Absolute Percentage Error)
-- R² Score (Coefficient of Determination)
-
-Additionally, **5-Fold Cross Validation** is performed to evaluate model stability and generalization performance.
+Feature scaling is required because Linear Regression is sensitive to differences in feature magnitude.
 
 ---
 
-## Installation
+## Random Forest Regression
 
-### Create Virtual Environment
+- RandomForestRegressor (Scikit-Learn)
+- No feature scaling required
+
+Tree-based algorithms split data based on feature thresholds and therefore do not require normalization or standardization.
+
+---
+
+# Hyperparameter Tuning
+
+Random Forest was optimized using GridSearchCV.
+
+The following parameter grid was evaluated:
+
+| Parameter | Values |
+|------------|----------------|
+| n_estimators | 50, 100, 200 |
+| max_depth | None, 5, 10, 15 |
+| min_samples_split | 2, 5, 10 |
+| min_samples_leaf | 1, 2, 4 |
+
+Best hyperparameters:
+
+```python
+{
+    'max_depth': 10,
+    'min_samples_leaf': 1,
+    'min_samples_split': 2,
+    'n_estimators': 50
+}
+```
+
+GridSearch evaluated **108 parameter combinations** using **5-Fold Cross Validation**.
+
+---
+
+# Evaluation Metrics
+
+Both models were evaluated using:
+
+- RMSE
+- MAE
+- MAPE
+- R² Score
+
+Additionally,
+
+- 5-Fold Cross Validation
+- Paired t-test
+- Wilcoxon Signed-Rank Test
+- 95% Confidence Interval
+
+were performed for model comparison.
+
+---
+
+# Installation
 
 ```bash
 python -m venv .venv
 ```
 
-### Activate Environment (Windows)
+Windows
 
 ```bash
 .venv\Scripts\activate
 ```
 
-### Install Dependencies
+Install packages
 
 ```bash
 pip install -r requirements.txt
@@ -125,66 +172,76 @@ pip install -r requirements.txt
 
 ---
 
-## Run the Project
+# Running the Project
 
-### Linear Regression (Baseline)
+## Linear Regression
 
 ```bash
 python notebooks/03_baseline_model.py
 ```
 
-This script:
+Generates:
 
-- Loads the cleaned dataset
-- Trains the Linear Regression model
-- Evaluates model performance
-- Performs 5-Fold Cross Validation
-- Displays regression coefficients
+- Baseline Linear Regression model
+- Performance metrics
+- Cross-validation
+- Feature coefficients
 
 ---
 
-### Random Forest Regression (Comparison)
+## Random Forest
 
 ```bash
 python notebooks/04_random_forest_model.py
 ```
 
-This script:
+Generates:
 
-- Loads the cleaned dataset
-- Trains the Random Forest model
-- Evaluates model performance
-- Performs 5-Fold Cross Validation
-- Displays feature importance
+- Baseline Random Forest
+- Tuned Random Forest
+- GridSearchCV
+- Statistical comparison
+- Error analysis
+- Feature importance
+- Model comparison
 
 ---
 
-### Analyst Visualizations
+## Visualization
 
 ```bash
 python notebooks/Report3_analyst.py
 ```
 
-This script generates:
+Generates:
 
-- `plot6_actual_vs_predicted.png`
-- `plot7_residual_plot.png`
-- `plot8_feature_coefficients.png`
+- plot6_actual_vs_predicted.png
+- plot7_residual_plot.png
+- plot8_feature_coefficients.png
+
+Random Forest script additionally generates:
+
+- plot9_rf_actual_vs_predicted.png
+- plot10_rf_residual_plot.png
+- plot11_rf_feature_importance.png
+- plot12_model_comparison.png
 
 ---
 
-## Experimental Results
+# Results Summary
 
-### Linear Regression
+## Linear Regression
 
-| Metric | Train | Test |
-|--------|------:|-----:|
-| RMSE | 2.3874 | 2.7452 |
-| MAE | 1.6696 | 1.9420 |
-| MAPE (%) | 80.9204 | 150.0568 |
-| R² | 0.8477 | 0.8565 |
+### Test Performance
 
-**5-Fold Cross Validation**
+| Metric | Value |
+|--------|------:|
+| RMSE | 2.7452 |
+| MAE | 1.9420 |
+| MAPE | 150.0568 % |
+| R² | 0.8565 |
+
+### Cross Validation
 
 | Metric | Value |
 |--------|------:|
@@ -195,66 +252,106 @@ This script generates:
 
 ---
 
-### Random Forest Regression
+## Random Forest (Default)
 
-| Metric | Train | Test |
-|--------|------:|-----:|
-| RMSE | 0.8363 | 1.9504 |
-| MAE | 0.5601 | 1.2992 |
-| MAPE (%) | 8.0859 | 20.8925 |
-| R² | 0.9813 | 0.9276 |
-
-**5-Fold Cross Validation**
+### Test Performance
 
 | Metric | Value |
 |--------|------:|
-| Mean RMSE | 3.0947 |
-| RMSE Std | 1.8980 |
-| Mean R² | 0.7266 |
-| R² Std | 0.1444 |
+| RMSE | 1.9504 |
+| MAE | 1.2992 |
+| MAPE | 20.8925 % |
+| R² | 0.9276 |
 
 ---
 
-## Feature Importance Comparison
+## Random Forest (Tuned)
 
-### Linear Regression
+### Best Hyperparameters
 
-| Feature | Coefficient |
-|--------|------------:|
-| Flight Duration | 4.0697 |
-| Payload | 1.7794 |
-| Altitude | 1.1298 |
-| Average Wind Speed | 1.0044 |
+- max_depth = 10
+- min_samples_leaf = 1
+- min_samples_split = 2
+- n_estimators = 50
 
-### Random Forest
+### Test Performance
 
-| Feature | Importance |
-|--------|-----------:|
-| Flight Duration | 0.6062 |
-| Altitude | 0.1662 |
-| Average Wind Speed | 0.1634 |
-| Payload | 0.0642 |
+| Metric | Value |
+|--------|------:|
+| RMSE | 1.9277 |
+| MAE | 1.3241 |
+| MAPE | 27.6665 % |
+| R² | 0.9293 |
 
-Both models identify **Flight Duration** as the most influential feature affecting drone energy consumption.
+### Cross Validation
 
----
-
-## Model Comparison
-
-| Metric | Linear Regression | Random Forest | Better |
-|--------|------------------:|--------------:|:------:|
-| Test RMSE | 2.7452 | **1.9504** | Random Forest |
-| Test MAE | 1.9420 | **1.2992** | Random Forest |
-| Test MAPE | 150.0568 | **20.8925** | Random Forest |
-| Test R² | 0.8565 | **0.9276** | Random Forest |
-| CV Mean R² | **0.7953** | 0.7266 | Linear Regression |
-| CV Std R² | **0.0569** | 0.1444 | Linear Regression |
-
-The Random Forest model achieved higher predictive accuracy on the held-out test dataset, while the Linear Regression model demonstrated more stable performance across five-fold cross validation.
+| Metric | Value |
+|--------|------:|
+| Mean RMSE | 3.1599 |
+| RMSE Std | 1.8822 |
+| Mean R² | 0.7132 |
+| R² Std | 0.1435 |
 
 ---
 
-## Project Structure
+# Statistical Validation
+
+## Paired t-test
+
+| Statistic | Value |
+|-----------|------:|
+| t-statistic | -1.3609 |
+| p-value | 0.2452 |
+
+No statistically significant difference was detected between the cross-validation RMSE values of Linear Regression and Random Forest (p > 0.05).
+
+---
+
+## Wilcoxon Signed-Rank Test
+
+| Statistic | Value |
+|-----------|------:|
+| Statistic | 0.0000 |
+| p-value | 0.0625 |
+
+Similarly, the Wilcoxon test did not detect a statistically significant difference.
+
+---
+
+## 95% Confidence Interval
+
+| Model | RMSE 95% CI |
+|--------|----------------|
+| Linear Regression | [1.1323, 4.0360] |
+| Random Forest | [0.5471, 5.7728] |
+
+The confidence intervals overlap, indicating that the observed performance difference should be interpreted cautiously given the relatively small dataset.
+
+---
+
+# Feature Importance
+
+## Linear Regression
+
+1. Flight Duration
+2. Payload
+3. Altitude
+4. Average Wind Speed
+
+---
+
+## Random Forest
+
+1. Flight Duration
+2. Altitude
+3. Average Wind Speed
+4. Payload
+
+Both models consistently identify **Flight Duration** as the most influential predictor of battery consumption.
+
+---
+
+# Project Structure
 
 ```text
 DTA301_Group1_RBL_Report4
@@ -270,7 +367,11 @@ DTA301_Group1_RBL_Report4
 ├── output/
 │   ├── plot6_actual_vs_predicted.png
 │   ├── plot7_residual_plot.png
-│   └── plot8_feature_coefficients.png
+│   ├── plot8_feature_coefficients.png
+│   ├── plot9_rf_actual_vs_predicted.png
+│   ├── plot10_rf_residual_plot.png
+│   ├── plot11_rf_feature_importance.png
+│   └── plot12_model_comparison.png
 │
 ├── requirements.txt
 └── README.md
@@ -278,16 +379,16 @@ DTA301_Group1_RBL_Report4
 
 ---
 
-## Conclusion
+# Conclusion
 
-Two machine learning regression models were developed and evaluated using the same dataset, feature set, train-test split, and evaluation methodology.
+This project successfully developed and compared two machine learning models for predicting drone battery energy consumption.
 
-The **Linear Regression** model provides a simple and highly interpretable baseline, achieving a Test R² of **0.8565** with stable cross-validation performance.
+The Linear Regression model established a strong and interpretable baseline, achieving a Test R² score of **0.8565** with stable cross-validation performance. Its simplicity and consistent generalization make it a reliable benchmark for comparison.
 
-The **Random Forest Regression** model achieved superior predictive performance on the held-out test dataset, improving Test R² to **0.9276** while reducing RMSE, MAE, and MAPE compared with the baseline model.
+The Random Forest model substantially improved predictive accuracy on the held-out test dataset. After hyperparameter tuning using GridSearchCV, the model achieved a Test RMSE of **1.9277 Wh**, a Test MAE of **1.3241 Wh**, and a Test R² score of **0.9293**, outperforming the baseline Linear Regression across all primary prediction metrics.
 
-Cross-validation results indicate that the Random Forest model exhibits greater variability across different data splits, whereas the Linear Regression model demonstrates more consistent generalization on this relatively small dataset.
+Cross-validation results indicate that Random Forest exhibits greater variability across different data splits than Linear Regression. Statistical tests (paired t-test and Wilcoxon signed-rank test) did not identify a statistically significant difference between the two models at the 5% significance level, which is likely influenced by the relatively small dataset size and limited number of cross-validation folds.
 
-Overall, the experimental results suggest that **Random Forest Regression offers higher prediction accuracy**, while **Linear Regression provides greater interpretability and model stability**. Both models successfully capture the relationship between operational flight characteristics and drone energy consumption, with **Flight Duration** consistently identified as the most influential predictive feature.
+Both models consistently identified **Flight Duration** as the most influential operational factor affecting battery consumption, supporting the findings obtained during the exploratory data analysis.
 
-These findings provide a solid foundation for future work involving model optimization, hyperparameter tuning, or the evaluation of additional machine learning algorithms.
+Overall, Random Forest Regression provides the highest prediction accuracy for this dataset, while Linear Regression offers greater interpretability and more stable generalization performance. Together, the two models provide complementary insights into the relationship between operational flight characteristics and drone battery consumption.
