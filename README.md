@@ -174,40 +174,59 @@ pip install -r requirements.txt
 
 # Running the Project
 
-## Linear Regression
+## 1. Baseline Linear Regression (Report 3)
 
 ```bash
 python notebooks/03_baseline_model.py
 ```
 
-Generates:
+This script:
 
-- Baseline Linear Regression model
-- Performance metrics
-- Cross-validation
-- Feature coefficients
+- Loads the cleaned dataset
+- Applies StandardScaler
+- Trains the Linear Regression model
+- Evaluates Train/Test performance
+- Performs 5-Fold Cross Validation
+- Displays standardized feature coefficients
 
 ---
 
-## Random Forest
+## 2. Random Forest Baseline
 
 ```bash
 python notebooks/04_random_forest_model.py
 ```
 
-Generates:
+This script:
 
-- Baseline Random Forest
-- Tuned Random Forest
-- GridSearchCV
-- Statistical comparison
-- Error analysis
-- Feature importance
-- Model comparison
+- Trains a baseline Random Forest model
+- Evaluates Train/Test performance
+- Performs 5-Fold Cross Validation
+- Displays feature importance
 
 ---
 
-## Visualization
+## 3. Full Model Comparison (Report 4)
+
+```bash
+python notebooks/04_rf_compare_lr.py
+```
+
+This script performs the complete Report 4 experiment, including:
+
+- Random Forest baseline training
+- Hyperparameter tuning using GridSearchCV
+- Comparison with the Linear Regression baseline
+- Statistical validation
+  - Paired t-test
+  - Wilcoxon Signed-Rank Test
+  - 95% Confidence Intervals
+- Error analysis
+- Generation of comparison figures
+
+---
+
+## 4. Visualization (Report 3)
 
 ```bash
 python notebooks/Report3_analyst.py
@@ -219,13 +238,20 @@ Generates:
 - plot7_residual_plot.png
 - plot8_feature_coefficients.png
 
-Random Forest script additionally generates:
+---
+# Output Files
 
-- plot9_rf_actual_vs_predicted.png
-- plot10_rf_residual_plot.png
-- plot11_rf_feature_importance.png
-- plot12_model_comparison.png
+Running the comparison script generates the following figures:
 
+| Figure | Description |
+|---------|-------------|
+| plot6_actual_vs_predicted.png | Linear Regression prediction performance |
+| plot7_residual_plot.png | Linear Regression residual analysis |
+| plot8_feature_coefficients.png | Linear Regression coefficients |
+| plot9_rf_actual_vs_predicted.png | Random Forest prediction performance |
+| plot10_rf_residual_plot.png | Random Forest residual analysis |
+| plot11_rf_feature_importance.png | Random Forest feature importance |
+| plot12_model_comparison.png | Linear Regression vs Random Forest comparison |
 ---
 
 # Results Summary
@@ -362,6 +388,7 @@ DTA301_Group1_RBL_Report4
 ├── notebooks/
 │   ├── 03_baseline_model.py
 │   ├── 04_random_forest_model.py
+│   ├── 04_rf_compare_lr.py
 │   └── Report3_analyst.py
 │
 ├── output/
@@ -374,6 +401,7 @@ DTA301_Group1_RBL_Report4
 │   └── plot12_model_comparison.png
 │
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
